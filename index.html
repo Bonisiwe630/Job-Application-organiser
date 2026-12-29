@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Job Organiser</title>
+<style>
+body{font-family:Arial;background:#f2f5f9;padding:20px}
+.box{max-width:700px;margin:auto;background:#fff;padding:20px;border-radius:12px}
+input,button{width:100%;padding:12px;margin:6px 0;box-sizing:border-box}
+button{background:#0b5ed7;color:#fff;border:0;border-radius:8px;font-weight:bold}
+.card{background:#eef4ff;padding:12px;margin:10px 0;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>My Job Application Organiser</h2>
+<p>Type: Applied NTT DATA today follow up Friday</p>
+<input id="text" placeholder="Applied NTT DATA today follow up Friday">
+<button onclick="addJob()">Add Job</button>
+<div id="list"></div>
+</div>
+<script>
+let jobs=JSON.parse(localStorage.getItem("jobs")||"[]");
+function save(){localStorage.setItem("jobs",JSON.stringify(jobs));show()}
+function addJob(){
+let t=document.getElementById("text").value.trim();
+if(!t)return alert("Type something first");
+let lower=t.toLowerCase();
+let company=t.replace(/applied/i,"").replace(/today/i,"").replace(/follow up.*/i,"").trim()||"Unknown";
+let follow="No date";
+["monday","tuesday","wednesday","thursday","friday"].forEach(d=>{if(lower.includes(d))follow=d});
+jobs.push({company:company,follow:follow,date:new Date().toLocaleDateString()});
+document.getElementById("text").value="";save();
+}
+function removeJob(i){jobs.splice(i,1);save()}
+function show(){
+document.getElementById("list").innerHTML=jobs.map((j,i)=>"<div class='card'><b>"+j.company+"</b><br>Applied: "+j.date+"<br>Follow up: "+j.follow+"<br><button onclick='removeJob("+i+")'>Delete</button></div>").join("")||"<p>No jobs yet</p>";
+}
+show();
+</script>
+</body>
+</html>
